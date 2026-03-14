@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 
 from repository import UserRepository
 from service import UserService
@@ -21,6 +21,18 @@ def get_user(user_id):
     if error:
         return jsonify({"error": error}), 404
     return jsonify(user), 200
+
+
+@app.route("/users", methods=["POST"])
+def create_user():
+    data = request.get_json()
+    if data is None:
+        return jsonify({"error": "Request body must be valid JSON"}), 400
+
+    user, error = service.create_user(data)
+    if error:
+        return jsonify({"error": error}), 400
+    return jsonify(user), 201
 
 
 if __name__ == "__main__":
